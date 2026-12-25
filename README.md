@@ -11,7 +11,8 @@
 
 ---
 
-[Live Demo](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/) ([![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_UAV_Path_Planner-brightgreen?style=for-the-badge)](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/))
+[Live Demo](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/) 
+([![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_UAV_Path_Planner-brightgreen?style=for-the-badge)](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/))
 
 ---
 
