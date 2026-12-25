@@ -1,148 +1,200 @@
+<div align="center">
+
 # 🚁 Autonomous UAV Path Planning Using Agentic AI
 
+**Closed-Loop Autonomy • Mid-Flight Self-Healing • Zero-Hallucination Safety Validation**
+
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Microsoft Agent Framework](https://img.shields.io/badge/Microsoft_Agent_Framework-Orchestration-00A4EF?style=for-the-badge&logo=microsoft&logoColor=white)](https://github.com/microsoft/agent-framework)
-[![Matplotlib](https://img.shields.io/badge/Matplotlib-2D_Grid_Viz-11557C?style=for-the-badge)](https://matplotlib.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Live_Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Microsoft Agent Framework](https://img.shields.io/badge/Microsoft_Agent_Framework-Agentic_AI-00A4EF?style=for-the-badge&logo=microsoft&logoColor=white)](https://github.com/microsoft/agent-framework)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-2D_Simulation-11557C?style=for-the-badge)](https://matplotlib.org/)
 
-An autonomous UAV mission-planning dashboard built with **Microsoft Agent Framework**, **Streamlit**, and **Matplotlib**. Unlike static point-to-point pathfinders, this system pairs an **AI Agent orchestration layer** with **deterministic Python verification tools** to deliver closed-loop mid-flight hazard detection, autonomous self-healing replanning, persistent obstacle memory, and a live tool-calling execution trace.
+*An autonomous UAV mission-planning system that goes beyond static pathfinding—combining an AI agent orchestration layer with deterministic Python safety verification to detect mid-flight hazards, self-heal in real time, and explain every decision transparently.*
+
+</div>
 
 ---
 
-## 🎯 Why Agentic AI? (Static Solvers vs. Autonomous Mission Layer)
+## ✨ What Makes This Project Stand Out?
 
-| Capability | Traditional Static Solver | Our Agentic AI System |
+Most path-planning projects stop at *"compute a line from A to B."* I designed this system to solve the **real-world autonomy gap**: what happens *after* takeoff when the environment changes, the drone is already mid-flight, and an LLM must never be trusted to guess coordinates?
+
+| Capability | Static Pathfinding Script | My Agentic AI UAV System |
 | :--- | :---: | :---: |
-| **Point-to-Point Route Generation** | ✅ Yes | ✅ Yes (via deterministic tool) |
-| **Independent Safety Validation** | ❌ Usually coupled | ✅ Separate tool-verified gate |
-| **Mid-Flight Hazard Detection** | ❌ Fails / stops | ✅ Autonomous collision check |
-| **Self-Healing Detour from Current Position** | ❌ Manual re-run | ✅ Closed-loop autonomous recovery |
-| **Persistent Hazard State Memory** | ❌ Resets every run | ✅ Saved across planning cycles |
-| **Live Decision & Tool-Calling Trace** | ❌ Black-box output | ✅ Full step-by-step UI trace |
-| **Human-Readable Incident Reports** | ❌ None | ✅ Grounded in verified metrics |
+| **Route Computation** | ✅ Single static pass | ✅ Tool-delegated deterministic routing |
+| **Independent Safety Gate** | ❌ Implicit | ✅ Separate `safety_validator.py` check |
+| **Mid-Flight Hazard Reaction** | ❌ Crashes / stops | ✅ Autonomous 4-step self-healing loop |
+| **Replanning from Current UAV Position** | ❌ Manual restart from `(0,0)` | ✅ Preserves completed flight & detours |
+| **Persistent Hazard Memory** | ❌ Wiped on re-run | ✅ Saved across planning & validation runs |
+| **Decision Transparency** | ❌ Black-box output | ✅ Live step-by-step **Tool-Calling Trace** |
+| **Incident Reporting** | ❌ None | ✅ Verified natural-language recovery summary |
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Interactive System Architecture
 
-The core design principle is **Zero-Hallucination Hybrid Autonomy**: the LLM acts strictly as the *orchestrator, state manager, and explainer*, while deterministic Python modules handle all pathfinding math and safety validation.
+Every arrow below represents a strict separation of responsibility: **the LLM orchestrates and explains; Python computes and verifies.**
 
 ```mermaid
 flowchart TB
-    subgraph UI["🖥️ Presentation Layer (app.py — Streamlit)"]
-        A["Mission Config & Grid Inputs<br/>(Start, Goal, Obstacles, 4/8-Dir)"]
-        B["2D Matplotlib Grid Map<br/>(Completed, Blocked, Detour, Hazards)"]
-        C["Live Agent Tool-Calling Trace<br/>& Incident Report"]
+    subgraph L1["🖥️ 1. Interactive Control & Visualization Layer (app.py)"]
+        direction LR
+        U1["🎛️ Mission Controls<br/>Start • Goal • Obstacles<br/>4-Dir / 8-Dir Movement"]
+        U2["🗺️ Live 2D Grid Map<br/>Green: Flown • Gray: Blocked<br/>Orange: Detour • Red X: Hazard"]
+        U3["📋 Live Agent Trace<br/>Tool Calls • Status Badges<br/>Recovery Incident Report"]
     end
 
-    subgraph AGENT["🧠 Agentic Orchestration Layer (planning_agent.py)"]
-        D["Microsoft Agent Framework<br/>(OpenAIChatCompletionClient)"]
-        E["UAVMissionPlanner Agent<br/>(Initial Mission)"]
-        F["UAVSelfHealingAgent<br/>(Mid-Flight Recovery)"]
+    subgraph L2["🧠 2. Agentic Orchestration Layer (planning_agent.py)"]
+        direction LR
+        A0["⚡ OpenAIChatCompletionClient<br/>(Microsoft Agent Framework)"]
+        A1["🧭 UAVMissionPlanner<br/>Initial Plan → Validate → Explain"]
+        A2["🛡️ UAVSelfHealingAgent<br/>Detect → Map → Replan → Verify"]
+        A0 --> A1
+        A0 --> A2
     end
 
-    subgraph TOOLS["⚙️ Deterministic Python Tool Layer"]
-        G["path_planner.py<br/>find_path()"]
-        H["safety_validator.py<br/>validate_path()"]
-        I["route_explainer.py<br/>compare_route_properties()<br/>analyze_alternative_routes()"]
+    subgraph L3["⚙️ 3. Deterministic Verification & Tool Layer"]
+        direction LR
+        T1["📐 path_planner.py<br/>find_path()<br/>No LLM math"]
+        T2["✅ safety_validator.py<br/>validate_path()<br/>Independent collision gate"]
+        T3["📊 route_explainer.py<br/>compare_route_properties()<br/>analyze_alternative_routes()"]
     end
 
-    A --> D
-    D --> E
-    D --> F
-    E --> G & H & I
-    F --> G & H
-    G & H & I -->|"Verified Coordinates & Metrics"| D
-    D --> B & C
+    U1 ==>|"Mission Inputs &<br/>Hazard Simulation Trigger"| A0
+    A1 ==>|"Tool Call"| T1 & T2 & T3
+    A2 ==>|"Closed-Loop Recovery"| T1 & T2
+    T1 & T2 & T3 -.->|"Verified Coordinates<br/>& Safety Proof"| A0
+    A0 ==>|"Committed Route + Trace<br/>+ Incident Summary"| U2 & U3
 
-    style UI fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
-    style AGENT fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
-    style TOOLS fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef ui fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef agent fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
+    classDef tool fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    class U1,U2,U3 ui
+    class A0,A1,A2 agent
+    class T1,T2,T3 tool
 ```
 
 ---
 
-## 🔄 Closed-Loop Workflows
+## 🔄 End-to-End Autonomous Workflows
 
-### 1. Standard Mission Planning Workflow
+### Phase A: Initial Mission Planning
 
 ```mermaid
 sequenceDiagram
-    actor User
-    participant UI as Streamlit UI (app.py)
-    participant Agent as UAVMissionPlanner
-    participant Planner as path_planner.py
-    participant Validator as safety_validator.py
-    participant Explainer as route_explainer.py
+    autonumber
+    actor Operator
+    participant UI as 🖥️ app.py (Streamlit)
+    participant Agent as 🧭 UAVMissionPlanner
+    participant Plan as 📐 path_planner.py
+    participant Safe as ✅ safety_validator.py
+    participant Exp as 📊 route_explainer.py
 
-    User->>UI: Configure Start, Goal & Obstacles
+    Operator->>UI: Set Start, Goal & Obstacles → Click "Plan and Validate"
     UI->>Agent: plan_mission_with_agent()
-    Agent->>Planner: 1. plan_uav_route()
-    Planner-->>Agent: Candidate Route (x,y coordinates)
-    Agent->>Validator: 2. validate_uav_route()
-    Validator-->>Agent: Safety Status (PASSED / FAILED)
-    Agent->>Explainer: 3. explain_uav_route()
-    Explainer-->>Agent: Verified Metrics & Alternatives
-    Agent-->>UI: Route + Tool Trace + Mission Summary
-    UI-->>User: Render Validated Blue Route on 2D Grid
+    Agent->>Plan: plan_uav_route()
+    Plan-->>Agent: Candidate (x, y) waypoints
+    Agent->>Safe: validate_uav_route()
+    Safe-->>Agent: PASSED / FAILED + diagnostics
+    Agent->>Exp: explain_uav_route()
+    Exp-->>Agent: Moves, turns & alternative routes
+    Agent-->>UI: Validated Route + Live Trace + Summary
+    UI-->>Operator: Renders solid blue route on 2D grid
 ```
 
-### 2. Mid-Flight Self-Healing Recovery Workflow
-
-When a sudden obstacle spawns directly ahead of the hovering UAV, the agent executes a **4-step closed-loop recovery pipeline** without crashing or restarting from `(0, 0)`:
+### Phase B: Mid-Flight Hazard & Closed-Loop Self-Healing
 
 ```mermaid
 flowchart LR
-    H["🚨 Sudden Hazard<br/>Spawns Ahead"] --> T1["Step 1:<br/>check_active_route_for_hazard()<br/>COLLISION_DETECTED"]
-    T1 --> T2["Step 2:<br/>update_obstacle_map()<br/>Hazard Registered"]
-    T2 --> T3["Step 3:<br/>replan_from_current_position()<br/>Detour Computed"]
-    T3 --> T4["Step 4:<br/>validate_recovery_route()<br/>Safety PASSED"]
-    T4 --> C["✅ Commit Combined Route<br/>(Completed + Detour)<br/>& Persist Hazard"]
+    S(["🚁 UAV Flying<br/>Active Route"]) ==> H["🚨 Sudden Hazard<br/>Spawns on Next Waypoint"]
+    H ==> C1["1️⃣ check_active_route_for_hazard()<br/>Status: COLLISION_DETECTED"]
+    C1 ==> C2["2️⃣ update_obstacle_map()<br/>Status: SUCCESS"]
+    C2 ==> C3["3️⃣ replan_from_current_position()<br/>Detour: Current Pos → Goal"]
+    C3 ==> C4["4️⃣ validate_recovery_route()<br/>Status: PASSED"]
+    C4 ==> F["🎯 Commit Combined Route<br/>(Completed + Detour)<br/>& Save Hazard in State"]
 
-    style H fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
-    style T1 fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#f57f17
-    style T2 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
-    style T3 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
-    style T4 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
-    style C fill:#c8e6c9,stroke:#1b5e20,stroke-width:2px,color:#1b5e20
+    style S fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    style H fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#b71c1c
+    style C1 fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#e65100
+    style C2 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    style C3 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
+    style C4 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    style F fill:#c8e6c9,stroke:#1b5e20,stroke-width:3px,color:#1b5e20
+```
+
+### 🗺️ Route State Transitions (What Happens in the UI)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Ready: Configure Start, Goal & Obstacles
+    Ready --> ValidatedRoute: Click "Plan and Validate Route"
+    ValidatedRoute --> RecoveryActive: Click "Simulate Hazard & Self-Heal"
+    note right of RecoveryActive
+        Shows live split incident view:
+        • Green = completed flight
+        • Gray dashed = blocked path
+        • Red X = sudden hazard
+        • Orange = self-healed detour
+    end note
+    RecoveryActive --> UnifiedFinalRoute: Click "Plan and Validate Route" (keeps saved hazard)
+    note right of UnifiedFinalRoute
+        Switches to clean solid blue line
+        from Start → Goal weaving around
+        all original obstacles + red X hazard
+    end note
+    UnifiedFinalRoute --> Ready: Click "Clear Saved Hazards" / "Reset"
 ```
 
 ---
 
-## 🛠️ Engineering Challenges Faced & How We Solved Them
+## 💡 Challenges I Faced & How I Solved Them
 
-| # | Challenge / Problem | Root Cause | Solution Implemented |
-| :-: | :--- | :--- | :--- |
-| **1** | **LLM Coordinate Hallucinations** | Language models can invent invalid coordinates, skip obstacles, or claim an unsafe path is valid. | Adopted a **tool-delegated architecture**: the LLM only orchestrates tool calls, while deterministic Python (`path_planner.py` + `safety_validator.py`) computes and independently verifies every route before display. |
-| **2** | **Framework Compatibility (`model_id` & `include` errors)** | Newer OpenAI-compatible client interfaces rejected legacy `model_id` and `include` parameters during initialization. | Migrated cleanly to `OpenAIChatCompletionClient` from `agent_framework.openai`, enabling seamless compatibility with OpenAI, Groq, Gemini, and other OpenAI-compatible APIs. |
-| **3** | **Black-Box Agent Execution** | Recruiters and reviewers couldn't see *what* the agent actually did behind the scenes compared to a normal script. | Built a live **Agent Tool-Calling Trace** expander in Streamlit that records every tool call, status badge (`COLLISION_DETECTED`, `SUCCESS`, `PASSED`, `FAILED`), and exact diagnostic detail. |
-| **4** | **Lost Hazards & Mismatched Routes After Replanning** | Clicking *"Plan and Validate Route"* after a mid-flight detour wiped the simulated hazard and recomputed a completely different path from `(0, 0)`. | Introduced `persistent_hazards` and route commitment (`completed_segment + detour[1:]`) in `st.session_state`. Re-validating preserves the exact committed path and transitions cleanly from the split recovery view to a single unified validated route avoiding all saved hazards. |
-| **5** | **Mid-Flight vs. Pre-Flight Path Length Trade-off** | A mid-flight detour can be longer than a fresh pre-flight path because the UAV cannot teleport back to the start position. | Explicitly decoupled the **already-flown green segment** from the **orange self-healed detour** on the 2D grid, clearly illustrating real-world UAV kinematic constraints. |
+Building this project taught me that the hardest part of Agentic AI isn't calling an LLM—it's making the system **reliable, stateful, and genuinely better than a deterministic script.** Here are the real challenges I encountered and how I engineered my way through each one:
+
+1. **Preventing LLM Coordinate Hallucinations**
+   - *Challenge I faced:* Language models can easily invent invalid grid coordinates, fly through obstacles, or claim a broken route is safe.
+   - *How I solved it:* I stripped all pathfinding math away from the LLM. The agent is strictly an orchestrator that invokes deterministic Python tools (`path_planner.py` for route generation and `safety_validator.py` as an independent safety gate) before any route can appear on the map.
+
+2. **Resolving Framework & API Client Errors (`model_id` and `include`)**
+   - *Challenge I faced:* While integrating the Microsoft Agent Framework with OpenAI-compatible endpoints, I ran into initialization and field errors around `model_id` and `include`.
+   - *How I solved it:* I refactored `planning_agent.py` to use `OpenAIChatCompletionClient` cleanly, making the entire app plug-and-play with OpenAI, Groq, Gemini, or any OpenAI-compatible API via environment variables / Streamlit secrets.
+
+3. **Proving *Why* an Agent Is Needed (Not Just a Wrapper)**
+   - *Challenge I faced:* Early on, having a separate manual/fast pathfinding mode made the agent feel optional—if a user enters exact coordinates, a static solver can already compute the path.
+   - *How I solved it:* I removed Fast Mode entirely and built the **Mid-Flight Self-Healing Recovery Loop** (`UAVSelfHealingAgent`) paired with a live **Agent Tool-Calling Trace**. Now every user immediately sees autonomous collision detection, map updating, mid-flight replanning, and independent re-validation happening step by step.
+
+4. **Lost Hazards & Inconsistent Routes After Replanning**
+   - *Challenge I faced:* After the agent replanned a detour around a sudden mid-flight hazard, clicking *"Plan and Validate Route"* again wiped the hazard and computed a completely different route from `(0, 0)` instead of honoring the agent's committed path.
+   - *How I solved it:* I added `persistent_hazards` and committed the combined flight path (`completed_segment + detour[1:]`) directly into `st.session_state`. When you click *"Plan and Validate Route"* afterward—without clearing saved hazards—it re-validates that exact route and transitions the map cleanly from the split recovery view to a single unified blue path avoiding both the original obstacles and the saved red `X` hazard.
+
+5. **Explaining Why a Mid-Flight Detour Can Look Longer**
+   - *Challenge I faced:* A mid-flight replanned path can be longer than a fresh route computed before takeoff, which looked confusing at first glance.
+   - *How I solved it:* I realized the drone is already hovering mid-flight and cannot teleport back to `(0, 0)`. By visually separating the **already-flown green segment** from the **orange detour**, the dashboard makes the real-world kinematic constraint immediately clear.
 
 ---
 
 ## 📁 Project Structure
 
-Only **6 files** are required to run and deploy this project:
+The entire project is cleanly organized into just **6 files**:
 
 ```text
-├── app.py                 # Streamlit dashboard, 2D Matplotlib grid, state management & UI
+├── app.py                 # Streamlit UI, 2D Matplotlib visualization & persistent state
 ├── planning_agent.py      # Microsoft Agent Framework agents & closed-loop recovery tools
-├── path_planner.py        # Deterministic grid pathfinding (4-dir / 8-dir diagonal)
-├── safety_validator.py    # Independent route safety & collision verification
-├── route_explainer.py     # Route metrics & alternative-route analysis
+├── path_planner.py        # Deterministic grid pathfinding (4-direction / 8-direction)
+├── safety_validator.py    # Independent safety & collision verification gate
+├── route_explainer.py     # Verified route metrics & alternative-route analysis
 └── requirements.txt       # Minimal deployment dependencies
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Run Locally
 
-### 1. Clone & Install Dependencies
 ```bash
 git clone <your-repo-url>
 cd <your-repo-folder>
 pip install -r requirements.txt
+streamlit run app.py
 ```
 
 `requirements.txt`:
@@ -152,8 +204,7 @@ matplotlib
 agent-framework-openai
 ```
 
-### 2. Configure API Credentials
-Set your OpenAI-compatible API keys as environment variables or inside `.streamlit/secrets.toml` (never commit secrets to GitHub):
+Configure your API credentials via environment variables or `.streamlit/secrets.toml` (never commit secrets to GitHub):
 
 ```toml
 OPENAI_API_KEY = "your_api_key_here"
@@ -161,28 +212,18 @@ LLM_MODEL_ID = "gpt-4o-mini"          # or your Groq / Gemini model ID
 OPENAI_BASE_URL = "https://..."       # optional, for OpenAI-compatible endpoints
 ```
 
-### 3. Run Locally
-```bash
-streamlit run app.py
-```
-
 ---
 
-## 🎮 How to Run the Self-Healing Demo
+## 🎮 Try the Self-Healing Demo
 
-1. Set your **Start**, **Goal**, and **Obstacle coordinates** in the sidebar, then click **`Plan and Validate Route`**.
+1. Choose **Start**, **Goal**, and **Obstacle coordinates** in the sidebar and click **`Plan and Validate Route`**.
 2. Scroll to **`Dynamic Re-Planning & Self-Healing Mid-Flight`**.
-3. Move the slider to select the UAV's mid-flight position when a sudden hazard spawns on the very next waypoint ahead.
-4. Click **`Simulate Hazard & Self-Heal`**.
-   - **Map view:** Green solid (completed flight), blue diamond (current UAV position), gray dashed (blocked original path), red `X` (sudden hazard), orange solid (self-healed detour).
-   - **Trace view:** Expand **`Self-Healing Recovery Trace`** to inspect the 4-step closed-loop execution.
-5. Click **`Plan and Validate Route`** again *(without clearing saved hazards)* to switch cleanly to the **single unified solid blue `Validated Route`** from Start to Goal weaving around all obstacles and saved hazards.
+3. Slide to pick the UAV's mid-flight position where a sudden hazard will spawn on the very next waypoint ahead.
+4. Click **`Simulate Hazard & Self-Heal`** and watch the **4-step closed-loop recovery trace** execute live while the map plots the completed flight (green), blocked path (gray dashed), sudden hazard (red `X`), and self-healed detour (orange).
+5. Click **`Plan and Validate Route`** again *(without clearing saved hazards)* to view the clean, unified **solid blue validated route** from Start to Goal weaving around every obstacle and saved hazard.
 
 ---
 
-## ☁️ Deployment (Streamlit Community Cloud)
+## ☁️ One-Click Cloud Deployment
 
-1. Push the 6 project files above to a GitHub repository.
-2. Connect the repository on [Streamlit Community Cloud](https://share.streamlit.io/).
-3. Set the main file path to `app.py`.
-4. Add `OPENAI_API_KEY`, `LLM_MODEL_ID`, and (optionally) `OPENAI_BASE_URL` in **App Settings → Secrets**.
+Push the 6 files above to GitHub, connect the repo on [Streamlit Community Cloud](https://share.streamlit.io/), set the main file to `app.py`, and add `OPENAI_API_KEY`, `LLM_MODEL_ID`, and (optionally) `OPENAI_BASE_URL` under **App Settings → Secrets**.
