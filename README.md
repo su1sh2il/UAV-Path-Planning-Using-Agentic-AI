@@ -11,7 +11,11 @@
 
 ---
 
-[Live Demo](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/) [![Open UAV Path Planner](https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-Open_UAV_Path_Planner-brightgreen?style=for-the-badge)](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/)
+<p align="center">
+  <a href="https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/">
+    <img src="https://img.shields.io/badge/🚀_Live_Demo-Open_UAV_Path_Planner-brightgreen?style=for-the-badge" alt="Live Demo">
+  </a>
+</p>
 
 ---
 
