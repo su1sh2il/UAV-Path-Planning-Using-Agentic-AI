@@ -9,6 +9,12 @@
   <img src="https://img.shields.io/badge/Visualization-Matplotlib-yellow?logo=plotly" />
 </p>
 
+---
+
+[Live Demo](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/) ([![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_UAV_Path_Planner-brightgreen?style=for-the-badge)](https://uav-path-planning-using-agentic-ai-kxyjxo4ma83pv47v7rfhmu.streamlit.app/))
+
+---
+
 An intelligent UAV path-planning system that combines **A* search, Agentic AI, independent safety validation, and dynamic mid-flight replanning** to navigate obstacle-filled environments.
 
 The system plans a route from a starting point to a destination, validates the generated path, explains its measurable properties, and dynamically generates a detour when a sudden obstacle blocks the UAV's active route.
