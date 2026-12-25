@@ -1,5 +1,14 @@
 # 🚁 Agentic AI-Based UAV Path Planning with A* Optimization & Mid-Flight Self-Healing
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" />
+  <img src="https://img.shields.io/badge/LLM-OpenAI--Compatible-orange" />
+  <img src="https://img.shields.io/badge/Agent%20Framework-Microsoft%20Agent%20Framework-green" />
+  <img src="https://img.shields.io/badge/Frontend-Streamlit-red?logo=streamlit" />
+  <img src="https://img.shields.io/badge/Algorithm-A%2A%20Search-blueviolet" />
+  <img src="https://img.shields.io/badge/Visualization-Matplotlib-yellow?logo=plotly" />
+</p>
+
 An intelligent UAV path-planning system that combines **A* search, Agentic AI, independent safety validation, and dynamic mid-flight replanning** to navigate obstacle-filled environments.
 
 The system plans a route from a starting point to a destination, validates the generated path, explains its measurable properties, and dynamically generates a detour when a sudden obstacle blocks the UAV's active route.
@@ -12,11 +21,11 @@ The system plans a route from a starting point to a destination, validates the g
 
 ## 📌 Project Overview
 
-Traditional path-planning algorithms calculate a route based on the obstacles known before a mission begins. However, during an actual mission, new obstacles or hazards may appear and make the existing route unsafe.
+Traditional path-planning algorithms calculate a route based on obstacles known before a mission begins. However, during an actual mission, new obstacles may appear and make the existing route unsafe.
 
 This project addresses that challenge through an **Agentic AI workflow** in which an AI agent coordinates specialized Python tools to plan, validate, explain, and recover a UAV mission.
 
-The project uses deterministic algorithms for route computation and safety checks. The LLM coordinates the tools and generates explanations based on their results rather than independently inventing routes or safety metrics.
+The system uses deterministic algorithms for route computation and safety checks. The LLM coordinates the tools and generates explanations based on their results rather than independently inventing routes or safety metrics.
 
 ### Key Highlights
 
@@ -27,6 +36,7 @@ The project uses deterministic algorithms for route computation and safety check
 - **Alternative Route Analysis:** Searches for up to three valid simple routes and compares their properties.
 - **Explainable Route Planning:** Reports waypoints, moves, direction changes, movement types, and obstacle collisions.
 - **Interactive Dashboard:** Visualizes the planned route, obstacles, UAV position, detected hazards, and recovery route.
+- **Execution Trace:** Displays the agent's tool-calling sequence and the outcome of each operation.
 
 ---
 
@@ -125,8 +135,6 @@ The planner maintains the previous movement direction as part of its search stat
 - Four-direction movement: up, down, left, and right.
 - Eight-direction movement: four cardinal directions plus four diagonals.
 
-The heuristic depends on the selected movement mode:
-
 | Movement mode | Heuristic |
 |---|---|
 | Four-direction | Manhattan distance |
@@ -185,21 +193,19 @@ The recovery process also maintains an execution trace so that the user can insp
 
 The system calculates route properties using Python rather than relying on the LLM to estimate them.
 
-The following metrics are available:
-
 | Metric | Description |
 |---|---|
 | Waypoints | Total coordinates in the route |
 | Total moves | Number of transitions between waypoints |
-| Direction changes | Number of changes between consecutive movement vectors |
+| Direction changes | Changes between consecutive movement vectors |
 | Horizontal moves | Left/right movements |
 | Vertical moves | Up/down movements |
 | Diagonal moves | Diagonal transitions |
-| Obstacle collisions | Number of route waypoints overlapping obstacles |
+| Obstacle collisions | Route waypoints overlapping obstacles |
 
 ### Alternative Route Analysis
 
-The project also includes a separate route-analysis module that searches for up to three valid simple routes.
+The project includes a separate route-analysis module that searches for up to three valid simple routes.
 
 Routes are prioritized using:
 
@@ -216,7 +222,63 @@ The application compares the selected route with a theoretical lower bound:
 - Manhattan lower bound for four-direction movement.
 - Chebyshev lower bound for eight-direction movement.
 
-When the route reaches the applicable lower bound, it is a shortest possible route under the selected unit-cost movement model. When it exceeds the lower bound, obstacles may require a detour, and the alternative-route analysis provides additional context.
+When the route reaches the applicable lower bound, it is a shortest possible route under the selected unit-cost movement model. When it exceeds the lower bound, obstacles may require a detour, and alternative-route analysis provides additional context.
+
+---
+
+## 🧠 Challenges Faced & How I Solved Them
+
+The biggest challenge was moving beyond a fragile LLM wrapper to a reliable, stateful autonomous system. Building an agent that could call tools was only the first step; making its decisions consistent, verifiable, and persistent across a complete recovery workflow required additional engineering.
+
+### 1. Preventing LLM Coordinate Hallucinations
+
+**Challenge:**  
+An LLM can generate plausible-looking coordinates or route descriptions that are not actually valid. Relying on the model itself for pathfinding or safety decisions would make the system difficult to trust.
+
+**How I solved it:**
+- Delegated all route computation to a deterministic Python A* implementation.
+- Implemented a separate safety validator to verify the generated route.
+- Used Microsoft Agent Framework to coordinate these specialized tools.
+- Enforced the sequence: plan → validate → explain.
+- Restricted explanations to calculated tool results instead of allowing the LLM to invent coordinates or metrics.
+
+**Outcome:**  
+The LLM acts as an orchestrator rather than the authority for route computation and safety validation.
+
+### 2. Maintaining State During Mid-Flight Recovery
+
+**Challenge:**  
+When a new obstacle appears, the system must preserve the UAV's current position, updated obstacle map, completed flight segment, and newly calculated detour. Without consistent state management, a subsequent interaction or rerun could lose recovery information or overwrite the committed route.
+
+**How I solved it:**
+- Used Streamlit's `st.session_state` to persist mission and recovery information across dashboard reruns.
+- Stored newly detected hazards in persistent session state so they remain part of the obstacle map.
+- Maintained the completed route segment, blocked original segment, current UAV position, and recovery detour separately.
+- Added a revalidation step before switching from the recovery overlay to the unified committed route.
+- Ensured that the committed detour is checked against the updated obstacle map before it is displayed as the accepted route.
+
+**Outcome:**  
+The dashboard maintains a consistent recovery state across interactions, allowing the user to inspect the completed segment and the new detour without losing the mission context.
+
+### 3. Making Autonomous Decisions Transparent
+
+**Challenge:**  
+A system that simply displays a final route does not show whether the agent actually performed the required operations or in which order they were executed. This makes debugging and demonstrating agentic behavior difficult.
+
+**How I solved it:**
+- Implemented a tool-calling trace in the planning and recovery agents.
+- Recorded each tool's name, execution status, and descriptive result.
+- Added explicit success and failure states for planning, hazard detection, obstacle updates, and route validation.
+- Displayed the execution trace directly in the Streamlit dashboard.
+
+**Outcome:**  
+Users can inspect the agent's execution sequence step by step and verify how the system reached its planning and recovery decisions.
+
+### Engineering Takeaway
+
+These challenges helped shape the project around a central design principle:
+
+**Use the LLM for orchestration and communication, but use deterministic Python tools for decisions that require computational correctness and independent verification.**
 
 ---
 
@@ -232,7 +294,7 @@ The Streamlit application provides an interactive environment for testing missio
 - Generate and validate a mission route.
 - View the route on a two-dimensional grid.
 - Inspect route metrics and agent execution traces.
-- Simulate a UAV's progress along its route.
+- Simulate UAV progress along its route.
 - Introduce a sudden hazard on the remaining route.
 - Generate and validate a recovery detour.
 - Visualize the completed flight segment, blocked original route, current UAV position, hazard, and recovery path.
@@ -261,19 +323,16 @@ The Streamlit application provides an interactive environment for testing missio
 | Path Planning | A* Search Algorithm |
 | AI Agent Framework | Microsoft Agent Framework |
 | LLM Integration | OpenAI-compatible Chat Completion API |
-| Supported API Configuration | OpenAI or compatible endpoints such as Groq and Gemini |
 | Frontend | Streamlit |
 | Visualization | Matplotlib |
 | Route Validation | Custom Python validation logic |
-| Route Analysis | Custom A* heuristic-based alternative-route search |
+| Route Analysis | Custom heuristic-based alternative-route search |
 | Asynchronous Execution | Python `asyncio` |
 | Configuration | Environment Variables / Streamlit Secrets |
 
 ---
 
 ## 📁 Project Structure
-
-Recommended repository structure:
 
 ```text
 UAV-Path-Planning/
@@ -299,32 +358,13 @@ UAV-Path-Planning/
 
 ### File Responsibilities
 
-**`app.py`**
-- Streamlit dashboard and user inputs.
-- Mission execution and session-state management.
-- Route visualization and mid-flight recovery simulation.
-
-**`planning_agent.py`**
-- Microsoft Agent Framework integration.
-- Initial mission planning agent.
-- Mid-flight self-healing recovery agent.
-- Tool execution, safety checks, and execution traces.
-
-**`path_planner.py`**
-- A* search implementation.
-- Four-direction and eight-direction movement.
-- Route optimization based on moves and direction changes.
-
-**`safety_validator.py`**
-- Route coordinate validation.
-- Grid-boundary and obstacle checks.
-- Start and destination verification.
-- Movement-rule validation.
-
-**`route_explainer.py`**
-- Route metric calculations.
-- Manhattan and Chebyshev lower-bound analysis.
-- Alternative-route search and comparison.
+| File | Responsibility |
+|---|---|
+| `app.py` | Streamlit dashboard, user inputs, visualization, mission execution, and recovery simulation |
+| `planning_agent.py` | Agent creation, tool orchestration, mission planning, and recovery workflow |
+| `path_planner.py` | A* search, movement modes, and route generation |
+| `safety_validator.py` | Independent validation of generated routes |
+| `route_explainer.py` | Route metrics, lower-bound comparison, and alternative-route analysis |
 
 ---
 
@@ -344,7 +384,7 @@ cd UAV-Path-Planning
 python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate on Windows:
 
 ```bash
 .venv\Scripts\activate
@@ -352,13 +392,11 @@ Activate it on Windows:
 
 ### 3. Install Dependencies
 
-Create a `requirements.txt` containing the project's required packages and install them:
-
 ```bash
 pip install -r requirements.txt
 ```
 
-The application uses Python packages for Streamlit, Matplotlib, and Microsoft Agent Framework. Ensure the installed Agent Framework distribution provides the `agent_framework` and `agent_framework.openai` imports used by the code.
+The project requires the packages used by the application, including Streamlit, Matplotlib, and Microsoft Agent Framework. Ensure the installed Agent Framework distribution supports the imports used in the source code.
 
 ### 4. Configure API Credentials
 
@@ -374,13 +412,11 @@ OPENAI_BASE_URL=
 - `LLM_MODEL_ID`: Model identifier. Defaults to `gpt-4o-mini`.
 - `OPENAI_BASE_URL`: Optional endpoint for an OpenAI-compatible provider.
 
-For Streamlit deployment, configure the same values through the application's secrets settings.
+For Streamlit deployment, configure these values through the application's secrets settings.
 
 **Security:** Never commit API keys, `.env` files, or private credentials to GitHub.
 
 ### 5. Run the Application
-
-If your dashboard file is named `app.py`:
 
 ```bash
 streamlit run app.py
