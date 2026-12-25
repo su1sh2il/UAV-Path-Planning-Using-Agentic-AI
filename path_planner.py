@@ -1,4 +1,3 @@
-
 """
 UAV Path Planning using A* Search.
 
@@ -7,16 +6,23 @@ Optimization priorities:
 2. Among equally short routes, minimize direction changes.
 
 Coordinates use the format (x, y).
-Movement is allowed in four directions only.
+Supports four-direction (cardinal) and optional eight-direction (diagonal) movement.
 """
 
 import heapq
 from itertools import count
 
 
-def a_star(start, goal, obstacles, grid_size=10):
+def a_star(start, goal, obstacles, grid_size=10, allow_diagonal=False):
     """
     Find a shortest collision-free route with the fewest turns.
+
+    Args:
+        start: (x, y) starting coordinate.
+        goal: (x, y) target coordinate.
+        obstacles: Iterable of blocked (x, y) coordinates.
+        grid_size: Width and height of the square grid.
+        allow_diagonal: If True, allow 8-direction movement (unit cost per step).
 
     Returns:
         List of coordinates from start to goal, or None if no route exists.
@@ -43,16 +49,36 @@ def a_star(start, goal, obstacles, grid_size=10):
         return [start]
 
     # Each direction has a unique index.
-    directions = [
-        (0, 1),    # Up
-        (1, 0),    # Right
-        (0, -1),   # Down
-        (-1, 0),   # Left
-    ]
+    if allow_diagonal:
+        directions = [
+            (0, 1),    # Up
+            (1, 0),    # Right
+            (0, -1),   # Down
+            (-1, 0),   # Left
+            (1, 1),    # Up-Right
+            (1, -1),   # Down-Right
+            (-1, 1),   # Up-Left
+            (-1, -1),  # Down-Left
+        ]
+    else:
+        directions = [
+            (0, 1),    # Up
+            (1, 0),    # Right
+            (0, -1),   # Down
+            (-1, 0),   # Left
+        ]
 
     def heuristic(point):
-        """Manhattan distance: minimum remaining moves."""
-        return abs(point[0] - goal[0]) + abs(point[1] - goal[1])
+        """
+        Admissible lower bound for remaining moves:
+        - 4-direction: Manhattan distance.
+        - 8-direction (unit cost): Chebyshev distance.
+        """
+        dx = abs(point[0] - goal[0])
+        dy = abs(point[1] - goal[1])
+        if allow_diagonal:
+            return max(dx, dy)
+        return dx + dy
 
     # State includes the previous direction because turn cost depends
     # on how the UAV entered the current cell.
@@ -94,13 +120,21 @@ def a_star(start, goal, obstacles, grid_size=10):
             route.reverse()
             return route
 
-        # Expand all four neighboring cells.
+        # Expand neighboring cells.
         for direction_index, (dx, dy) in enumerate(directions):
             neighbor = (point[0] + dx, point[1] + dy)
 
             # Reject cells outside the grid or occupied by obstacles.
             if not in_bounds(neighbor) or neighbor in blocked:
                 continue
+
+            # Prevent corner-cutting through two adjacent diagonal obstacles.
+            if allow_diagonal and dx != 0 and dy != 0:
+                if (
+                    (point[0] + dx, point[1]) in blocked
+                    and (point[0], point[1] + dy) in blocked
+                ):
+                    continue
 
             next_moves = moves + 1
 
@@ -141,13 +175,13 @@ def a_star(start, goal, obstacles, grid_size=10):
 
 
 # Compatibility wrappers for existing imports.
-def a_star_search(start, goal, obstacles, grid_size=10):
-    return a_star(start, goal, obstacles, grid_size)
+def a_star_search(start, goal, obstacles, grid_size=10, allow_diagonal=False):
+    return a_star(start, goal, obstacles, grid_size, allow_diagonal=allow_diagonal)
 
 
-def find_path(start, goal, obstacles, grid_size=10):
-    return a_star(start, goal, obstacles, grid_size)
+def find_path(start, goal, obstacles, grid_size=10, allow_diagonal=False):
+    return a_star(start, goal, obstacles, grid_size, allow_diagonal=allow_diagonal)
 
 
-def plan_path(start, goal, obstacles, grid_size=10):
-    return a_star(start, goal, obstacles, grid_size)
+def plan_path(start, goal, obstacles, grid_size=10, allow_diagonal=False):
+    return a_star(start, goal, obstacles, grid_size, allow_diagonal=allow_diagonal)

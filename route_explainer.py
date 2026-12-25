@@ -1,4 +1,3 @@
-
 """
 route_explainer.py
 
@@ -42,8 +41,9 @@ def compare_route_properties(route, obstacles, start, goal):
         "moves": max(0, len(route) - 1),
         "waypoints": len(route),
         "direction_changes": direction_changes,
-        "horizontal_moves": sum(dx != 0 for dx, dy in directions),
-        "vertical_moves": sum(dy != 0 for dx, dy in directions),
+        "horizontal_moves": sum(dx != 0 and dy == 0 for dx, dy in directions),
+        "vertical_moves": sum(dy != 0 and dx == 0 for dx, dy in directions),
+        "diagonal_moves": sum(dx != 0 and dy != 0 for dx, dy in directions),
         "obstacle_collisions": sum(point in obstacles for point in route),
     }
 
@@ -54,6 +54,7 @@ def build_route_explanation(
     obstacles,
     start,
     goal,
+    allow_diagonal=False,
 ):
     """
     Build a factual explanation using calculated route metrics.
@@ -65,9 +66,16 @@ def build_route_explanation(
         selected_route, obstacles, start, goal
     )
 
-    lower_bound = (
-        abs(goal[0] - start[0]) + abs(goal[1] - start[1])
-    )
+    dx = abs(goal[0] - start[0])
+    dy = abs(goal[1] - start[1])
+    if allow_diagonal:
+        lower_bound = max(dx, dy)
+        bound_name = "Chebyshev"
+        movement_desc = "eight-direction (diagonal allowed)"
+    else:
+        lower_bound = dx + dy
+        bound_name = "Manhattan"
+        movement_desc = "four-direction"
 
     routes = analysis.get("routes", [])
     complete = analysis.get("complete", False)
@@ -77,20 +85,21 @@ def build_route_explanation(
         f"{selected['waypoints']} waypoints.",
         f"Direction changes: {selected['direction_changes']}.",
         f"Horizontal moves: {selected['horizontal_moves']}; "
-        f"vertical moves: {selected['vertical_moves']}.",
+        f"vertical moves: {selected['vertical_moves']}; "
+        f"diagonal moves: {selected['diagonal_moves']}.",
         f"Obstacle collisions: {selected['obstacle_collisions']}.",
-        f"Manhattan lower bound: {lower_bound} moves.",
+        f"{bound_name} lower bound: {lower_bound} moves.",
     ]
 
     if selected["moves"] == lower_bound:
         lines.append(
-            "The selected route reaches the Manhattan lower bound, "
-            "so it is a shortest possible route for four-direction "
+            f"The selected route reaches the {bound_name} lower bound, "
+            f"so it is a shortest possible route for {movement_desc} "
             "unit-cost movement."
         )
     else:
         lines.append(
-            "The selected route exceeds the Manhattan lower bound. "
+            f"The selected route exceeds the {bound_name} lower bound. "
             "Obstacles may require a detour; compare it with other "
             "valid routes before claiming global optimality."
         )
@@ -141,14 +150,15 @@ def analyze_alternative_routes(
     grid_size=10,
     max_routes=3,
     max_expansions=100_000,
+    allow_diagonal=False,
 ):
     """
     Return up to max_routes simple routes.
 
     Routes are prioritized by:
-      1. Estimated total moves (A* priority).
-      2. Moves so far.
-      3. Direction changes so far.
+    1. Estimated total moves (A* priority).
+    2. Moves so far.
+    3. Direction changes so far.
 
     The search may stop at max_routes or max_expansions. In that case,
     complete=False means the search queue was not exhausted.
@@ -180,7 +190,9 @@ def analyze_alternative_routes(
         return 0 <= x < grid_size and 0 <= y < grid_size
 
     def heuristic(point):
-        return abs(point[0] - goal[0]) + abs(point[1] - goal[1])
+        dx = abs(point[0] - goal[0])
+        dy = abs(point[1] - goal[1])
+        return max(dx, dy) if allow_diagonal else dx + dy
 
     if not in_bounds(start) or not in_bounds(goal):
         return result(message="Start or goal is outside the grid.")
@@ -196,6 +208,7 @@ def analyze_alternative_routes(
             "route": [start],
             "route_number": 1,
             "is_shortest_found": True,
+            "is_best_found": True,
             "extra_moves_vs_best_found": 0,
         })
         return result(
@@ -244,6 +257,13 @@ def analyze_alternative_routes(
             (x - 1, y),
             (x, y - 1),
         ]
+        if allow_diagonal:
+            neighbors.extend([
+                (x + 1, y + 1),
+                (x + 1, y - 1),
+                (x - 1, y + 1),
+                (x - 1, y - 1),
+            ])
 
         previous_direction = None
         if len(path) >= 2:
@@ -258,10 +278,15 @@ def analyze_alternative_routes(
             if neighbor in obstacles or neighbor in visited:
                 continue
 
-            direction = (
-                neighbor[0] - current[0],
-                neighbor[1] - current[1],
-            )
+            dx = neighbor[0] - current[0]
+            dy = neighbor[1] - current[1]
+
+            # Prevent corner-cutting through two adjacent diagonal obstacles.
+            if allow_diagonal and dx != 0 and dy != 0:
+                if (x + dx, y) in obstacles and (x, y + dy) in obstacles:
+                    continue
+
+            direction = (dx, dy)
 
             next_moves = moves + 1
             next_turns = turns + int(
